@@ -738,6 +738,10 @@ select_gbc_ram:
 @----------------------------------------------------------------------------
 _FF70R:@		SVBK - CGB Mode Only - WRAM Bank
 @----------------------------------------------------------------------------
+	ldrb_ r1,gbcmode		@reads 0xFF on DMG (mooneye unused_hwio-GS)
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,rambank
 	orr r0,r0,#0xf8
 	mov pc,lr
@@ -1481,6 +1485,11 @@ _FF46R:@		DMA - last source page written
 @----------------------------------------------------------------------------
 _FF56R:@		RP - Infrared Port
 @----------------------------------------------------------------------------
+	@ CGB-only; reads 0xFF on DMG (mooneye unused_hwio-GS).
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	mov r0,#0
 	mov pc,lr
 @----------------------------------------------------------------------------
@@ -1567,22 +1576,44 @@ _FF0FR:
 	orr r0,r0,#0xE0		@upper 3 bits of IF always read 1 on hardware
 	mov pc,lr
 
+	@ HDMA1-5 are CGB-only; every one reads 0xFF on DMG (mooneye
+	@ unused_hwio-GS).  Gate each on gbcmode so CGB behaviour is unchanged.
 FF51_R:	@HDMA1
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,dma_src+1
 	mov pc,lr
 FF52_R:	@HDMA2
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,dma_src
 	mov pc,lr
 FF53_R:	@HDMA3
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,dma_dest+1
 	mov pc,lr
 FF54_R:	@HDMA4
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,dma_dest
 	mov pc,lr
 FF55_R:	@HDMA5
     @ Active: bit7=0, low bits = remaining-1.  Inactive (completed or
     @ cancelled): bit7=1 — completed reads 0xFF (remaining==0 → -1),
     @ cancelled reads 0x80 | (remaining-1).
+    ldrb_ r1,gbcmode
+    cmp r1,#0
+    moveq r0,#0xFF
+    moveq pc,lr
     ldrb_ r0,dma_blocks_remaining
     ldrb_ r1,dma_blocks_total
     cmp r1,#0
@@ -1609,6 +1640,10 @@ FF54_W:	@HDMA4  Dest Low
 	mov pc,lr
 
 FF4D_R:	@KEY1 - bit 7, Read current speed of CPU - CGB Mode Only
+	ldrb_ r1,gbcmode		@CGB-only: reads 0xFF on DMG (mooneye unused_hwio-GS)
+	cmp r1,#0
+	moveq r0,#0xFF
+	bxeq lr
 	ldrb_ r0,doublespeed
 	orr r0,r0,#0x7E		@only bits 7 and 0 exist; 1-6 read 1 on hardware
 	bx lr

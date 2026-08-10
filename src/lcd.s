@@ -5209,6 +5209,10 @@ FF4F_W_:
 @----------------------------------------------------------------------------
 FF4F_R:@		VBK - VRAM Bank - CGB Mode Only
 @----------------------------------------------------------------------------
+	ldrb_ r1,gbcmode		@reads 0xFF on DMG (mooneye unused_hwio-GS)
+	cmp r1,#0
+	moveq r0,#0xFF
+	moveq pc,lr
 	ldrb_ r0,vrambank
 	orr r0,r0,#0xfe
 	mov pc,lr
@@ -5504,19 +5508,37 @@ FF4B_R:@		WINX - Window X
 @----------------------------------------------------------------------------
 	ldrb_ r0,windowX
 	mov pc,lr
+	@ BCPS/BCPD/OCPS/OCPD are CGB-only; all read 0xFF on DMG (mooneye
+	@ unused_hwio-GS).  Gate on gbcmode; the CGB path is unchanged.
 FF68_R:	@BCPS - BG Color Palette Specification
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	bxeq lr
 	ldrb_ r0,BCPS_index
 	bx lr
 FF69_R:	@BCPD - BG Color Palette Data
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	bxeq lr
 	ldrb_ r1,BCPS_index
 	and r1,r1,#0x3F
 	ldr r0,=gbc_palette
 	ldrb r0,[r0,r1]
 	bx lr
 FF6A_R:	@OCPS - OBJ Color Palette Specification
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	bxeq lr
 	ldrb_ r0,OCPS_index
 	bx lr
 FF6B_R:	@OCPD - OBJ Color Palette Data
+	ldrb_ r1,gbcmode
+	cmp r1,#0
+	moveq r0,#0xFF
+	bxeq lr
 	ldrb_ r1,OCPS_index
 	and r1,r1,#0x3F
 	ldr r0,=gbc_palette+64
