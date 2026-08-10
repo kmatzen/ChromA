@@ -50,8 +50,8 @@
     "mooneye-test-suite/acceptance/bits/unused_hwio-GS": {
       "rom": "mooneye-test-suite/acceptance/bits/unused_hwio-GS.gb",
       "frames": 600,
-      "expected_fail": true,
-      "note": "ChromA reports a $FF4D write mismatch: DMG reads of the CGB-only registers return live values, not 0xFF"
+      "expected_fail": false,
+      "note": "CGB-only I/O registers (FF4D/4F/51-55/56/68-6B/70) read 0xFF on DMG, matching FF6C/72-75"
     },
     "mooneye-test-suite/acceptance/call_timing": {
       "rom": "mooneye-test-suite/acceptance/call_timing.gb",
